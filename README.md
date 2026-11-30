@@ -1,62 +1,50 @@
-\# OldOS v4.1 \& Oldog v3.0 Desktop Environment
+# OldOS v5.0 & Oldog v4.0
 
+**OldOS** is a 32-bit x86 hobby operating system written **100% from scratch in pure NASM Assembly** — no Linux kernel, no C runtime, and no third-party OS frameworks. It boots directly on real hardware (tested on a **CCE Win JP5L** laptop via USB flash drive), QEMU, and right in your browser via WebAssembly (**v86**).
 
+### Live Browser Demo (No Installation Required)
+> **Try OldOS v5.0 directly in your browser:** `https://github.io/OldOS`
 
-Um sistema operacional amador x86 de 32 bits em Modo Protegido escrito em Assembly NASM puro, com ambiente gráfico VESA HighColor 800x600 (\*\*Oldog v3.0\*\*), sistema de arquivos híbrido persistente (\*\*OldFS v2.0\*\*), gerenciamento de energia ACPI/APM, áudio via PC Speaker e shell de linha de comando integrada (\*\*VelocityAnOldShell / veloldsh\*\*).
+---
 
+## Key Features (v5.0 & Oldog v4.0)
 
+* **32-bit Protected Mode Kernel & VESA HighColor Graphics:**
+  * Boots via custom 16-bit MBR bootloader (`INT 13h` LBA) into **800x600 16-bit RGB565 Linear Framebuffer**.
+  * Double-buffered rendering engine with pure RGB565 color-mask brightness control.
+* **Oldog v4.0 Desktop Environment:**
+  * Full PS/2 mouse & keyboard drivers with **EN-US** and **PT-BR ABNT2** (`AltGr+Q` = `/`, `AltGr+W` = `?`, `ç`, `\`, `|`) layout switching on the fly.
+  * Real-time **CMOS RTC** date & clock on the taskbar.
+  * **Quick Control Center (`Control`):** Adjust Brightness (`100% / 75% / 50% / 25%`), PC Speaker Sound Modes (`Normal / Crisp / Deep Bass / Muted`), Wallpaper Themes (`Classic Blue / Dark Cyber / Sunset Glow`), Keyboard Layout, and System Suspend.
+  * **Hardware Power Management:** Animated shutdown sequence with PC Speaker melody followed by **ACPI (`_S5_` DSDT)** and **APM 1.2 BIOS** real hardware power-off.
+* **Built-in Applications:**
+  * **OldNote & OldFE File Explorer:** Text editor and graphical file manager backed by **OldFS v3.0 Multi-Slot** (4 note slots + 3 artwork slots persisted via ATA PIO or USB BIOS `INT 13h`).
+  * **OldCalc v2.0:** Full 4x4 grid calculator (`+`, `-`, `*`, `/`, `=`, `C`) with zero-division protection.
+  * **OldPaint Studio v3.0:** 8-color palette, white eraser, 3 brush sizes (`S / M / L`), and persistent canvas storage.
+  * **OldPong Arcade:** Real-time paddle & ball arcade game with sound effects and score tracking.
+  * **Smusic Dog Old & OldStore:** Installable 5-track PC Speaker chiptune player (*OldOS Anthem*, *Imperial March*, *Arcade Theme*, *Fur Elise*, *Tetris*).
+  * **OldWeb & OldOS System Updater:** Multi-tab offline browser and system package verifier.
+  * **veloldsh (VelocityAnOldShell):** Built-in 32-bit text CLI shell (`help`, `oldog`, `sysinfo`, `mem`, `cpu`, `time`, `save`, `cat`, `play`, `reboot`, `shutdown`).
 
-\## Principais Recursos
+---
 
+## Building & Running Locally
 
-
-\- \*\*Kernel em Modo Protegido de 32-bit (0x100000):\*\* Bootloader MBR customizado (\*\*boot.asm\*\*) que detecta memória real do sistema (\*\*int 0x12 + E801\*\*), preserva buffers BIOS/VESA, inicializa VESA VBE em \*\*800x600x16\*\* (Linear Framebuffer RGB565) e realoca o kernel de 32 KB para \*\*1 MB\*\*.
-
-\- \*\*Armazenamento Híbrido Persistente (OldFS v2.0):\*\* Detecção automática de \*\*HDD/SSD (ATA PIO LBA28)\*\* ou \*\*Pendrive USB\*\*, com suporte a \*\*Salvar, Carregar e Excluir\*\* arquivos (`note.txt` e `drawing.art`).
-
-\- \*\*OldFE - Gerenciador de Arquivos \& Oldog Desktop v3.0:\*\* Inclui o gerenciador visual OldFE, além de aplicativos como \*\*OldPaint\*\*, \*\*OldPong\*\*, \*\*Notepad\*\*, \*\*Calculator\*\*, reprodutor de áudio \*\*Smusic Dog Old\*\* e navegador/atualizador offline.
-
-\- \*\*Gerenciamento de Energia e Shell (VelocityAnOldShell):\*\* Desligamento real via \*\*ACPI FADT/DSDT (\_S5)\*\* e \*\*APM 1.2 BIOS\*\*, além de comandos para iniciar a GUI (`oldog / gui`), gerenciar notas, tocar trilhas no PC Speaker e inspecionar hardware (`sysinfo`, `mem`, `cpu`, `time`).
-
-
-
-\## Compilação e Execução
-
-
-
-\### Requisitos
-
-
-
-\- \*\*nasm\*\* (Netwide Assembler)
-
-\- Ambiente bash (Linux, WSL ou MSYS2 no Windows)
-
-
-
-\### Gerar a Imagem Inicializável
-
-
-
+### Build from Source (NASM)
 ```bash
-
-chmod +x build.sh
-
-./build.sh
-
+nasm -f bin boot.asm -o boot.bin
+nasm -f bin kernel.asm -o kernel.bin
+cat boot.bin kernel.bin > oldos.img
+truncate -s 10M oldos.img
 ```
 
+### Run in QEMU
+```bash
+qemu-system-i386 -drive format=raw,file=oldos.img -m 64M -audiodev dsound,id=snd0 -machine pcspk-audiodev=snd0
+```
 
-
-Compila \*\*boot.asm\*\* e \*\*kernel.asm\*\* em uma imagem de disquete/USB de 1,44 MB (\*\*oldos.img\*\*) compatível com Rufus, hardware real x86, \*\*v86\*\* ou \*\*QEMU\*\*.
-
-
-
-\### Teste Rápido
-
-
-
-\- \*\*QEMU:\*\* `qemu-system-i386 -hda oldos.img -audiodev pa,id=snd0 -machine pcspk-audiodev=snd0`
-
-\- \*\*v86:\*\* Acesse https://copy.sh, carregue \*\*oldos.img\*\* no campo de imagem de disco rígido e clique em \*\*Start Emulation\*\*.
-
+### Run in Browser (Local Web Server)
+```bash
+python -m http.server 8080
+# Open http://localhost:8080
+```
