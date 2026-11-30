@@ -38,6 +38,7 @@
     }
     button:hover { background: #2563eb; border-color: #3b82f6; }
     button.primary { background: #2563eb; border-color: #3b82f6; }
+    button.audio { background: #16a34a; border-color: #22c55e; }
     #screen_container {
       background: #000;
       border: 2px solid #1e293b;
@@ -67,13 +68,14 @@
     <p class="sub">32-bit x86 Hobby Operating System written from scratch in pure NASM Assembly</p>
     <div class="toolbar">
       <button class="primary" onclick="restartVM()">Restart OldOS</button>
+      <button class="audio" id="audioBtn" onclick="unlockAudio()">Enable PC Speaker Audio</button>
       <button onclick="lockMouse()">Capture Mouse</button>
       <button onclick="toggleFullscreen()">Fullscreen</button>
       <button onclick="downloadImg()">Download oldos.img</button>
     </div>
   </header>
 
-  <div id="screen_container" onclick="lockMouse()">
+  <div id="screen_container" onclick="onScreenClick()">
     <div></div>
     <canvas></canvas>
   </div>
@@ -87,6 +89,25 @@
       const el = document.getElementById("status");
       el.textContent = msg;
       el.style.color = isErr ? "#f87171" : "#4ade80";
+    }
+
+    function unlockAudio() {
+      if (!emulator) return;
+      try {
+        if (emulator.speaker_adapter && emulator.speaker_adapter.audio_context) {
+          emulator.speaker_adapter.audio_context.resume();
+        }
+        if (emulator.v86 && emulator.v86.cpu && emulator.v86.cpu.devices && emulator.v86.cpu.devices.speaker) {
+          const spk = emulator.v86.cpu.devices.speaker;
+          if (spk.audio_context) spk.audio_context.resume();
+        }
+        document.getElementById("audioBtn").textContent = "PC Speaker Audio Active";
+      } catch (e) {}
+    }
+
+    function onScreenClick() {
+      unlockAudio();
+      lockMouse();
     }
 
     function startVM() {
@@ -105,15 +126,16 @@
         vga_bios: { url: "./v86/vgabios.bin" },
         hda: { url: "./oldos.img" },
         boot_order: 0x213,
+        disable_speaker: false,
         autostart: true
       });
 
       emulator.add_listener("emulator-ready", function () {
-        logStatus("Running: OldOS v5.0 (800x600 16-bit VESA RGB565)");
+        logStatus("Running: OldOS v5.0 (Click screen to capture mouse & enable PC Speaker)");
       });
     }
 
-    function restartVM() { if (emulator) emulator.restart(); }
+    function restartVM() { if (emulator) { unlockAudio(); emulator.restart(); } }
     function lockMouse() { if (emulator) emulator.lock_mouse(); }
     function toggleFullscreen() {
       const el = document.getElementById("screen_container");
