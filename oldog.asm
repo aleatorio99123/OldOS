@@ -9,6 +9,7 @@ start_oldog_v2:
     mov byte [m_down], 0
     mov byte [v2_menu], 0
     mov byte [v2_app], 0
+    mov byte [qs_open], 0
     mov byte [web_page], 0
     mov byte [last_sec], 0xFF
     mov byte [pg_ticks], 0
@@ -28,7 +29,6 @@ v2_render_frame:
     call v2_draw_exit_win
 
 .no_win:
-    ; Barra de Tarefas Moderna Escura
     mov dword [r_x], 0
     mov dword [r_y], 564
     mov dword [r_w], 800
@@ -49,7 +49,25 @@ v2_render_frame:
     mov esi, v2_btn_start
     call k_print_xy
 
+    mov dword [r_x], 545
+    mov dword [r_y], 569
+    mov dword [r_w], 86
+    mov dword [r_h], 26
+    mov dword [r_rgb], 0x001E293B
+    call k_fill_rect
+    mov byte [t_transp], 1
+    mov dword [t_fg_rgb], 0x0038BDF8
+    mov dword [t_px], 560
+    mov dword [t_py], 574
+    mov esi, qs_btn_lbl
+    call k_print_xy
+
     call v2_update_clock_only
+
+    cmp byte [qs_open], 1
+    jne .skip_qs
+    call v2_draw_qs_panel
+.skip_qs:
 
     cmp byte [v2_menu], 1
     jne .skip_mnu
@@ -64,7 +82,6 @@ v2_loop:
     test al, 0x01
     jnz .has_input
 
-    ; Se o OldPong (v2_app = 9) estiver aberto, atualiza a fisica a cada ~30ms
     cmp byte [v2_app], 9
     jne .chk_rtc
     mov eax, 1
@@ -93,9 +110,40 @@ v2_loop:
     jnz .mouse_b
 
     in al, 0x60
+    cmp al, 0xE0
+    jne .not_e0
+    mov byte [key_e0], 1
+    jmp v2_loop
+
+.not_e0:
+    cmp byte [key_e0], 1
+    jne .std_sc
+    mov byte [key_e0], 0
+    cmp al, 0x38
+    je .altgr_on
+    cmp al, 0xB8
+    je .altgr_off
+    test al, 0x80
+    jnz v2_loop
+    jmp .dispatch_key
+
+.std_sc:
+    cmp al, 0x2A
+    je .sh_on
+    cmp al, 0x36
+    je .sh_on
+    cmp al, 0xAA
+    je .sh_off
+    cmp al, 0xB6
+    je .sh_off
+    cmp al, 0x3A
+    je .cap_tg
     test al, 0x80
     jnz v2_loop
 
+.dispatch_key:
+    cmp al, 0x58
+    je v2_do_suspend
     cmp al, 0x01
     je .open_exit
 
@@ -122,6 +170,22 @@ v2_loop:
     je v2_handle_click
     jmp v2_loop
 
+.altgr_on:
+    mov byte [key_altgr], 1
+    jmp v2_loop
+.altgr_off:
+    mov byte [key_altgr], 0
+    jmp v2_loop
+.sh_on:
+    mov byte [key_shift], 1
+    jmp v2_loop
+.sh_off:
+    mov byte [key_shift], 0
+    jmp v2_loop
+.cap_tg:
+    xor byte [key_caps], 1
+    jmp v2_loop
+
 .open_exit:
     mov byte [v2_app], 3
     jmp v2_render_frame
@@ -133,6 +197,8 @@ v2_loop:
     je cmd_reboot
     cmp al, 0x04
     je start_shell32
+    cmp al, 0x05
+    je v2_do_suspend
     jmp v2_loop
 
 .music_keys:
@@ -149,11 +215,11 @@ v2_loop:
     jmp v2_loop
 
 .pong_keys:
-    cmp al, 0x1E            ; 'A'
+    cmp al, 0x1E
     je .pg_l
-    cmp al, 0x20            ; 'D'
+    cmp al, 0x20
     je .pg_r
-    cmp al, 0x13            ; 'R'
+    cmp al, 0x13
     je .pg_rst
     jmp v2_loop
 .pg_l:
@@ -209,7 +275,6 @@ v2_loop:
     movsx ebx, byte [mpkt + 1]
     add [mx], ebx
 
-    ; Se OldPong estiver aberto, touchpad/mouse move a raquete
     cmp byte [v2_app], 9
     jne .skip_pg_m
     add [pg_px], ebx
@@ -239,7 +304,6 @@ v2_loop:
     jle .done_m
     mov dword [my], 584
 .done_m:
-    ; Se OldPaint (v2_app = 8) estiver aberto e botao segurado, pinta continuo!
     cmp byte [v2_app], 8
     jne .chk_clk_now
     cmp byte [m_down], 1
@@ -252,10 +316,70 @@ v2_loop:
     jmp v2_render_frame
 
 .note_keys:
+    cmp byte [key_altgr], 1
+    jne .no_altgr
+    cmp al, 0x10            ; AltGr + Q = /
+    je .ag_slash
+    cmp al, 0x11            ; AltGr + W = ?
+    je .ag_qmark
+.no_altgr:
+    cmp al, 0x56
+    je .abnt_slash
+    cmp al, 0x73
+    je .abnt_qmark
     cmp al, 58
     jae v2_loop
     movzx ebx, al
-    mov al, [keymap + ebx]
+    cmp byte [key_layout_pt], 1
+    je .n_pt
+    cmp byte [key_shift], 1
+    je .n_en_sh
+    mov al, [keymap_en + ebx]
+    jmp .n_caps
+.n_en_sh:
+    mov al, [keymap_shift + ebx]
+    jmp .n_caps
+.n_pt:
+    cmp byte [key_shift], 1
+    je .n_pt_sh
+    mov al, [keymap_pt + ebx]
+    jmp .n_caps
+.n_pt_sh:
+    mov al, [keymap_pt_shift + ebx]
+.n_caps:
+    cmp byte [key_caps], 1
+    jne .n_chk
+    cmp al, 'a'
+    jb .n_chk_up
+    cmp al, 'z'
+    ja .n_chk_up
+    sub al, 32
+    jmp .n_chk
+.n_chk_up:
+    cmp al, 'A'
+    jb .n_chk
+    cmp al, 'Z'
+    ja .n_chk
+    add al, 32
+    jmp .n_chk
+.ag_slash:
+    mov al, '/'
+    jmp .n_chk
+.ag_qmark:
+    mov al, '?'
+    jmp .n_chk
+.abnt_slash:
+    mov al, '\'
+    cmp byte [key_shift], 1
+    jne .n_chk
+    mov al, '|'
+    jmp .n_chk
+.abnt_qmark:
+    mov al, '/'
+    cmp byte [key_shift], 1
+    jne .n_chk
+    mov al, '?'
+.n_chk:
     or al, al
     jz v2_loop
     mov ebx, [v2_nlen]
@@ -305,9 +429,9 @@ v2_loop:
     jmp v2_render_frame
 
 v2_update_clock_only:
-    mov dword [r_x], 645
+    mov dword [r_x], 635
     mov dword [r_y], 568
-    mov dword [r_w], 150
+    mov dword [r_w], 160
     mov dword [r_h], 28
     mov dword [r_rgb], 0x000F172A
     call k_fill_rect
@@ -315,7 +439,7 @@ v2_update_clock_only:
     call k_get_cmos_str
     mov byte [t_transp], 1
     mov dword [t_fg_rgb], 0x00FFFFFF
-    mov dword [t_px], 650
+    mov dword [t_px], 638
     mov dword [t_py], 574
     mov esi, cmos_buf
     call k_print_xy
@@ -325,8 +449,12 @@ last_sec db 0xFF
 pg_ticks db 0
 m_down   db 0
 
-%include "oldog_v2_clicks.asm"
-%include "oldog_v2_draw.asm"
-%include "oldog_v2_apps.asm"
-%include "oldog_v2_paint_game.asm"
-%include "oldog_v2_fe.asm"
+%include "oldog_clicks.asm"
+%include "oldog_draw.asm"
+%include "oldog_apps.asm"
+%include "oldog_data.asm"
+%include "oldog_update.asm"
+%include "oldog_paint_game.asm"
+%include "oldog_fe.asm"
+%include "oldog_qs.asm"
+%include "oldog_extra.asm"

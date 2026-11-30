@@ -319,9 +319,9 @@ cmd_reboot:
     hlt
 
 %include "acpi_power.asm"
-%include "oldfs.asm"
+%include "oldfs_file_system.asm"
 %include "shell_sys.asm"
 %include "gfx32.asm"
-%include "oldog_v2.asm"
+%include "oldog.asm"
 
 times 32768 - ($ - $$) db 0

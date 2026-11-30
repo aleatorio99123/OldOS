@@ -75,18 +75,51 @@ k_flip_screen:
     mov esi, 0x00200000
     mov edi, [0x0510]
     mov ecx, 600
-    mov eax, [0x050C]
+    mov edx, [0x050C]
+    mov bl, [gfx_bright_lvl]
 .fl:
     push ecx
     push esi
     push edi
     mov ecx, 400
+    cmp bl, 0
+    jne .dim_loop
     rep movsd
+    jmp .next_line
+
+.dim_loop:
+    lodsd
+    cmp bl, 1
+    je .dim_75
+    cmp bl, 2
+    je .dim_50
+    ; 25% brilho puro RGB565 (preto continua 0x0000!)
+    shr eax, 2
+    and eax, 0x39E739E7
+    jmp .store_dim
+.dim_50:
+    ; 50% brilho puro RGB565
+    shr eax, 1
+    and eax, 0x7BEF7BEF
+    jmp .store_dim
+.dim_75:
+    ; 75% brilho puro RGB565 (50% + 25%)
+    mov ebp, eax
+    shr ebp, 1
+    and ebp, 0x7BEF7BEF
+    shr eax, 2
+    and eax, 0x39E739E7
+    add eax, ebp
+.store_dim:
+    stosd
+    loop .dim_loop
+
+.next_line:
     pop edi
     pop esi
     pop ecx
     add esi, 1600
-    add edi, eax
+    add edi, edx
     loop .fl
     popad
     ret
@@ -169,6 +202,11 @@ k_draw_wallpaper:
     mov dword [r_x], 0
     mov dword [r_w], 800
     mov dword [r_h], 100
+    cmp byte [gfx_wall_theme], 1
+    je .wall_dark
+    cmp byte [gfx_wall_theme], 2
+    je .wall_sunset
+
     mov dword [r_y], 0
     mov dword [r_rgb], 0x000F172A
     call k_fill_rect
@@ -189,6 +227,47 @@ k_draw_wallpaper:
     call k_fill_rect
     ret
 
+.wall_dark:
+    mov dword [r_y], 0
+    mov dword [r_rgb], 0x00020617
+    call k_fill_rect
+    mov dword [r_y], 100
+    mov dword [r_rgb], 0x00090D16
+    call k_fill_rect
+    mov dword [r_y], 200
+    mov dword [r_rgb], 0x001E1B4B
+    call k_fill_rect
+    mov dword [r_y], 300
+    mov dword [r_rgb], 0x00312E81
+    call k_fill_rect
+    mov dword [r_y], 400
+    mov dword [r_rgb], 0x001E293B
+    call k_fill_rect
+    mov dword [r_y], 500
+    mov dword [r_rgb], 0x000F172A
+    call k_fill_rect
+    ret
+
+.wall_sunset:
+    mov dword [r_y], 0
+    mov dword [r_rgb], 0x003B0764
+    call k_fill_rect
+    mov dword [r_y], 100
+    mov dword [r_rgb], 0x00701A75
+    call k_fill_rect
+    mov dword [r_y], 200
+    mov dword [r_rgb], 0x00BE185D
+    call k_fill_rect
+    mov dword [r_y], 300
+    mov dword [r_rgb], 0x00E11D48
+    call k_fill_rect
+    mov dword [r_y], 400
+    mov dword [r_rgb], 0x00EA580C
+    call k_fill_rect
+    mov dword [r_y], 500
+    mov dword [r_rgb], 0x00D97706
+    call k_fill_rect
+    ret
 k_splash_modern:
     call k_draw_wallpaper
 
@@ -323,9 +402,11 @@ k_splash_modern:
     call k_sleep_ms
     ret
 
-splash_t1 db 'OldOS v4.1', 0
-splash_t2 db 'with Oldog v3.0 HighColor', 0
-bar_w     dd 0
+splash_t1      db 'OldOS v5.0', 0
+splash_t2      db 'with Oldog v4.0 HighColor', 0
+bar_w          dd 0
+gfx_bright_lvl db 0
+gfx_wall_theme db 0
 
 ode_30_notes:
     dw 3619, 220, 3619, 220, 3416, 220, 3043, 220
