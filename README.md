@@ -3,7 +3,7 @@
 **OldOS** is a 32-bit x86 hobby operating system written **100% from scratch in pure NASM Assembly** — no Linux kernel, no C runtime, and no third-party OS frameworks. It boots directly on real hardware (tested on a **CCE Win JP5L** laptop via USB flash drive), QEMU, and right in your browser via WebAssembly (**v86**).
 
 ### Live Browser Demo (No Installation Required)
-> **Try OldOS v5.0 directly in your browser:** `https://github.io/OldOS`
+> **Try OldOS v5.0 directly in your browser:** `https://aleatorio99123.github.io/OldOS`
 
 ---
 
