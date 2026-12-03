@@ -68,6 +68,8 @@ v2_handle_click:
     xor byte [key_layout_pt], 1
     jmp v2_render_frame
 .qs_sleep:
+    cmp dword [mx], 654
+    jge v2_do_screensaver
     mov byte [qs_open], 0
     call k_system_suspend
     jmp v2_render_frame
@@ -314,6 +316,19 @@ v2_handle_click:
     jmp v2_render_frame
 
 .chk_web_page_link:
+    cmp byte [web_page], 0
+    jne .chk_wp2_link
+    cmp dword [mx], 310
+    jb .chk_desktop_icons
+    cmp dword [mx], 490
+    ja .chk_desktop_icons
+    cmp dword [my], 350
+    jb .chk_desktop_icons
+    cmp dword [my], 384
+    ja .chk_desktop_icons
+    jmp v2_run_oldpac
+
+.chk_wp2_link:
     cmp dword [mx], 165
     jb .chk_desktop_icons
     cmp dword [mx], 600
@@ -333,11 +348,26 @@ v2_handle_click:
     jb .chk_desktop_icons
     cmp dword [mx], 605
     ja .chk_desktop_icons
+
     cmp dword [my], 212
     jb .chk_desktop_icons
     cmp dword [my], 250
+    jbe .st_card1_click
+
+    cmp dword [my], 355
+    jb .chk_desktop_icons
+    cmp dword [my], 390
     ja .chk_desktop_icons
 
+    cmp byte [snake_installed], 1
+    je v2_run_snake
+    mov byte [snake_installed], 1
+    mov ax, 1046
+    mov edx, 120
+    call k_tone_ms
+    jmp v2_render_frame
+
+.st_card1_click:
     cmp byte [smusic_installed], 1
     je .open_smusic
     mov byte [smusic_installed], 1

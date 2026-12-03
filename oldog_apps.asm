@@ -420,15 +420,83 @@ v2_draw_app_win:
     cmp byte [web_page], 2
     je .wp_2
 
-    mov dword [t_fg_rgb], 0x001D4ED8
-    mov dword [t_px], 188
+    ; === OLDOOE SEARCH + DOODLE OLD-PAC ===
+    mov dword [t_fg_rgb], 0x002563EB
+    mov dword [t_px], 335
     mov dword [t_py], 188
-    mov esi, v2_web_t
+    mov esi, oldooe_l1
     call k_print_xy
-    mov dword [t_fg_rgb], 0x00334155
-    mov dword [t_px], 188
-    mov dword [t_py], 224
-    mov esi, v2_web_b
+    mov dword [t_fg_rgb], 0x00DC2626
+    mov dword [t_px], 343
+    mov esi, oldooe_l2
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x00EAB308
+    mov dword [t_px], 351
+    mov esi, oldooe_l3
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x002563EB
+    mov dword [t_px], 359
+    mov esi, oldooe_l4
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x0016A34A
+    mov dword [t_px], 367
+    mov esi, oldooe_l5
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x00DC2626
+    mov dword [t_px], 375
+    mov esi, oldooe_l6
+    call k_print_xy
+
+    mov dword [r_x], 220
+    mov dword [r_y], 216
+    mov dword [r_w], 360
+    mov dword [r_h], 28
+    mov dword [r_rgb], 0x00E2E8F0
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00475569
+    mov dword [t_px], 234
+    mov dword [t_py], 223
+    mov esi, oldooe_srch
+    call k_print_xy
+
+    mov dword [r_x], 220
+    mov dword [r_y], 260
+    mov dword [r_w], 360
+    mov dword [r_h], 145
+    mov dword [r_rgb], 0x000F172A
+    call k_fill_rect
+
+    mov dword [r_x], 242
+    mov dword [r_y], 282
+    mov dword [r_w], 22
+    mov dword [r_h], 22
+    mov dword [r_rgb], 0x00FACC15
+    call k_fill_rect
+    mov dword [r_x], 274
+    mov dword [r_rgb], 0x00F43F5E
+    call k_fill_rect
+
+    mov dword [t_fg_rgb], 0x00FACC15
+    mov dword [t_px], 308
+    mov dword [t_py], 284
+    mov esi, oldooe_dod_t
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x00CBD5E1
+    mov dword [t_px], 242
+    mov dword [t_py], 316
+    mov esi, oldooe_dod_d
+    call k_print_xy
+
+    mov dword [r_x], 310
+    mov dword [r_y], 350
+    mov dword [r_w], 180
+    mov dword [r_h], 34
+    mov dword [r_rgb], 0x00EAB308
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x000F172A
+    mov dword [t_px], 348
+    mov dword [t_py], 359
+    mov esi, oldooe_btn
     call k_print_xy
     ret
 
@@ -500,8 +568,44 @@ v2_draw_app_win:
     je .st_open_lbl
     mov esi, v2_st_b1
     call k_print_xy
-    ret
+    jmp .store_card2
 .st_open_lbl:
+    mov esi, v2_st_b2
+    call k_print_xy
+
+.store_card2:
+    mov dword [r_x], 170
+    mov dword [r_y], 288
+    mov dword [r_w], 460
+    mov dword [r_h], 125
+    mov dword [r_rgb], 0x00FFFFFF
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x000F172A
+    mov dword [t_px], 190
+    mov dword [t_py], 306
+    mov esi, v2_st2_t
+    call k_print_xy
+    mov dword [t_fg_rgb], 0x00475569
+    mov dword [t_px], 190
+    mov dword [t_py], 335
+    mov esi, v2_st2_d
+    call k_print_xy
+
+    mov dword [r_x], 470
+    mov dword [r_y], 355
+    mov dword [r_w], 130
+    mov dword [r_h], 32
+    mov dword [r_rgb], 0x0016A34A
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00FFFFFF
+    mov dword [t_px], 505
+    mov dword [t_py], 363
+    cmp byte [snake_installed], 1
+    je .st2_open_lbl
+    mov esi, v2_st_b1
+    call k_print_xy
+    ret
+.st2_open_lbl:
     mov esi, v2_st_b2
     call k_print_xy
     ret
@@ -587,6 +691,18 @@ v2_st_t    db 'Smusic Dog Old (v2.0)', 0
 v2_st_d    db 'Classic 5-track PC Speaker music player.', 0
 v2_st_b1   db 'Install', 0
 v2_st_b2   db 'Open', 0
+oldooe_l1    db 'O', 0
+oldooe_l2    db 'l', 0
+oldooe_l3    db 'd', 0
+oldooe_l4    db 'o', 0
+oldooe_l5    db 'o', 0
+oldooe_l6    db 'e', 0
+oldooe_srch  db 'Search OldOS Web or play Doodle below...', 0
+oldooe_dod_t db 'Oldooe Doodle: OldPac Arcade!', 0
+oldooe_dod_d db 'Eat yellow dots & dodge Blinky the Ghost!', 0
+oldooe_btn   db 'Play OldPac!', 0
+v2_st2_t     db 'OldSnake Arcade (v1.0)', 0
+v2_st2_d     db 'Classic retro snake game for Oldog v5.0.', 0
 v2_sm_h    db 'Select a track (or press keys 1 to 5):', 0
 v2_sm_1    db '1. Ode to joy (Beethovem)', 0
 v2_sm_2    db '2. Imperial March', 0

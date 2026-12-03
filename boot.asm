@@ -51,7 +51,7 @@ start:
     mov es, ax
     xor bx, bx
     mov ah, 0x02
-    mov al, 64
+    mov al, 80
     mov ch, 0
     mov cl, 2
     mov dh, 0
@@ -119,7 +119,7 @@ disk_err:
 align 4
 dap:
     db 0x10, 0x00
-    dw 64
+    dw 80
     dw 0x0000, 0x1000
     dq 1
 

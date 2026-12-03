@@ -458,3 +458,6 @@ m_down   db 0
 %include "oldog_fe.asm"
 %include "oldog_qs.asm"
 %include "oldog_extra.asm"
+%include "oldog_ss.asm"
+
+%include "oldog_games.asm"

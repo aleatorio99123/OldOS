@@ -1,11 +1,4 @@
 v2_draw_qs_panel:
-    mov dword [r_x], 524
-    mov dword [r_y], 314
-    mov dword [r_w], 268
-    mov dword [r_h], 248
-    mov dword [r_rgb], 0x00020617
-    call k_fill_rect
-
     mov dword [r_x], 520
     mov dword [r_y], 310
     mov dword [r_w], 268
@@ -13,90 +6,104 @@ v2_draw_qs_panel:
     mov dword [r_rgb], 0x000F172A
     call k_fill_rect
 
-    mov dword [r_x], 520
-    mov dword [r_y], 310
-    mov dword [r_w], 268
-    mov dword [r_h], 4
-    mov dword [r_rgb], 0x0038BDF8
+    mov dword [r_x], 522
+    mov dword [r_y], 312
+    mov dword [r_w], 264
+    mov dword [r_h], 244
+    mov dword [r_rgb], 0x001E293B
     call k_fill_rect
 
     mov byte [t_transp], 1
-    mov dword [t_fg_rgb], 0x00FFFFFF
-    mov dword [t_px], 536
+    mov dword [t_fg_rgb], 0x0038BDF8
+    mov dword [t_px], 534
     mov dword [t_py], 322
     mov esi, qs_title
     call k_print_xy
 
+    ; 1. Brightness
     mov dword [r_x], 534
     mov dword [r_y], 350
     mov dword [r_w], 240
     mov dword [r_h], 28
-    mov dword [r_rgb], 0x001E293B
+    mov dword [r_rgb], 0x00334155
     call k_fill_rect
-    mov dword [t_fg_rgb], 0x00FACC15
+    mov dword [t_fg_rgb], 0x00FFFFFF
     mov dword [t_px], 544
     mov dword [t_py], 356
     mov esi, qs_br_0
     cmp byte [gfx_bright_lvl], 1
-    jne .b2
+    jne .br2
     mov esi, qs_br_1
-.b2: cmp byte [gfx_bright_lvl], 2
-    jne .b3
+    jmp .br_pr
+.br2:
+    cmp byte [gfx_bright_lvl], 2
+    jne .br3
     mov esi, qs_br_2
-.b3: cmp byte [gfx_bright_lvl], 3
-    jne .b_pr
+    jmp .br_pr
+.br3:
+    cmp byte [gfx_bright_lvl], 3
+    jne .br_pr
     mov esi, qs_br_3
-.b_pr:
+.br_pr:
     call k_print_xy
 
+    ; 2. Sound
     mov dword [r_x], 534
     mov dword [r_y], 386
     mov dword [r_w], 240
     mov dword [r_h], 28
-    mov dword [r_rgb], 0x001E293B
+    mov dword [r_rgb], 0x00334155
     call k_fill_rect
-    mov dword [t_fg_rgb], 0x004ADE80
+    mov dword [t_fg_rgb], 0x00FFFFFF
     mov dword [t_px], 544
     mov dword [t_py], 392
     mov esi, qs_vl_0
     cmp byte [snd_vol_lvl], 1
-    jne .v2
+    jne .vl2
     mov esi, qs_vl_1
-.v2: cmp byte [snd_vol_lvl], 2
-    jne .v3
+    jmp .vl_pr
+.vl2:
+    cmp byte [snd_vol_lvl], 2
+    jne .vl3
     mov esi, qs_vl_2
-.v3: cmp byte [snd_vol_lvl], 3
-    jne .v_pr
+    jmp .vl_pr
+.vl3:
+    cmp byte [snd_vol_lvl], 3
+    jne .vl_pr
     mov esi, qs_vl_3
-.v_pr:
+.vl_pr:
     call k_print_xy
 
+    ; 3. Theme / Wallpaper
     mov dword [r_x], 534
     mov dword [r_y], 422
     mov dword [r_w], 240
     mov dword [r_h], 28
-    mov dword [r_rgb], 0x001E293B
+    mov dword [r_rgb], 0x00334155
     call k_fill_rect
-    mov dword [t_fg_rgb], 0x0038BDF8
+    mov dword [t_fg_rgb], 0x00FFFFFF
     mov dword [t_px], 544
     mov dword [t_py], 428
     mov esi, qs_wl_0
     cmp byte [gfx_wall_theme], 1
-    jne .w2
+    jne .wl2
     mov esi, qs_wl_1
-.w2: cmp byte [gfx_wall_theme], 2
-    jne .w_pr
+    jmp .wl_pr
+.wl2:
+    cmp byte [gfx_wall_theme], 2
+    jne .wl_pr
     mov esi, qs_wl_2
-.w_pr:
+.wl_pr:
     call k_print_xy
 
+    ; 4. Keyboard Layout
     mov dword [r_x], 534
     mov dword [r_y], 458
     mov dword [r_w], 240
     mov dword [r_h], 28
-    mov dword [r_rgb], 0x001E293B
+    mov dword [r_rgb], 0x00334155
     call k_fill_rect
-    mov dword [t_fg_rgb], 0x00F472B6
+    mov dword [t_fg_rgb], 0x00FFFFFF
     mov dword [t_px], 544
     mov dword [t_py], 464
     mov esi, qs_kb_en
@@ -106,16 +113,29 @@ v2_draw_qs_panel:
 .kb_pr:
     call k_print_xy
 
+    ; 5. Botoes inferiores: Sleep (esquerda) e Screensaver (direita)
     mov dword [r_x], 534
     mov dword [r_y], 502
-    mov dword [r_w], 240
+    mov dword [r_w], 116
     mov dword [r_h], 32
     mov dword [r_rgb], 0x002563EB
     call k_fill_rect
     mov dword [t_fg_rgb], 0x00FFFFFF
-    mov dword [t_px], 584
+    mov dword [t_px], 572
     mov dword [t_py], 510
     mov esi, qs_slp_lbl
+    call k_print_xy
+
+    mov dword [r_x], 658
+    mov dword [r_y], 502
+    mov dword [r_w], 116
+    mov dword [r_h], 32
+    mov dword [r_rgb], 0x007C3AED
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00FFFFFF
+    mov dword [t_px], 672
+    mov dword [t_py], 510
+    mov esi, qs_ss_lbl
     call k_print_xy
     ret
 
@@ -141,4 +161,5 @@ qs_wl_1    db 'Theme: Dark Cyber', 0
 qs_wl_2    db 'Theme: Sunset Glow', 0
 qs_kb_en   db 'Keyboard: EN-US (Default)', 0
 qs_kb_pt   db 'Keyboard: PT-BR ABNT2', 0
-qs_slp_lbl db 'Suspend / Sleep', 0
+qs_slp_lbl db 'Sleep', 0
+qs_ss_lbl  db 'Screensaver', 0

@@ -550,7 +550,7 @@ msg_mem_ext  db 'Extended RAM: ', 0
 msg_kb       db ' KB', 10, 0
 msg_mb       db ' MB', 10, 0
 msg_dog_art  db '  / \__', 10
-             db ' (    @\___   Woof! Oldog v4.0 Ready!', 10
+             db ' (    @\___   Woof! Oldog v5.0 Ready!', 10
              db ' /         O', 10
              db '/   (_____/', 10
              db '/_____/   U', 10, 0

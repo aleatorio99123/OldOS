@@ -324,4 +324,4 @@ cmd_reboot:
 %include "gfx32.asm"
 %include "oldog.asm"
 
-times 32768 - ($ - $$) db 0
+times 40960 - ($ - $$) db 0

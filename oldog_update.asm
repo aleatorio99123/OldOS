@@ -149,7 +149,7 @@ upd_state  db 0
 upd_prog   dd 0
 upd_cnt    db 5
 up_title   db 'OldOS System Updater', 0
-up_cur     db 'Installed: OldOS v5.0 & Oldog v4.0', 0
+up_cur     db 'Installed: OldOS v5.0 & Oldog v5.0', 0
 up_avail   db 'Status: System is up to date!', 0
 up_desc1   db 'Kernel 32-bit + OldFS v3.0 + Quick Control.', 0
 up_desc2   db 'Click below to verify system integrity.', 0

@@ -403,7 +403,7 @@ k_splash_modern:
     ret
 
 splash_t1      db 'OldOS v5.0', 0
-splash_t2      db 'with Oldog v4.0 HighColor', 0
+splash_t2      db 'with Oldog v5.0 HighColor', 0
 bar_w          dd 0
 gfx_bright_lvl db 0
 gfx_wall_theme db 0

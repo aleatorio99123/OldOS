@@ -65,7 +65,7 @@ v2_cfill         db 00000000b, 01000000b, 01100000b, 01110000b, 01111000b, 01111
 
 v2_btn_start     db 'OldOS', 0
 v2_btn_x         db 'X', 0
-v2_mascot_lbl    db 'Oldog v3.0 HighColor', 0
+v2_mascot_lbl    db 'Oldog v5.0 HighColor', 0
 v2_i1            db 'Notes', 0
 v2_i2            db 'Calc', 0
 v2_i3            db 'OldWeb', 0
@@ -94,13 +94,13 @@ v2_cres          db 'Result: ', 0
 
 web_tabs         db '[ Home ]      [ About OldOS ]      [ Get Apps ]', 0
 wp0_h1           db 'Welcome to OldWeb Browser v1.0!', 0
-wp0_p1           db 'Surfing offline on OldOS v4.1 32-bit Kernel.', 0
+wp0_p1           db 'Surfing offline on OldOS v5.0 32-bit Kernel.', 0
 wp0_link         db '>> Click here to open OldStore & download Smusic! <<', 0
-wp1_h1           db 'About OldOS v4.1 & Oldog v3.0', 0
+wp1_h1           db 'About OldOS v5.0 & Oldog v5.0', 0
 wp1_p1           db 'Pure x86 Assembly OS with OldFS & ACPI PowerOff.', 0
 wp2_h1           db 'Featured Software on OldStore:', 0
 
-st_hdr           db 'Available Apps for OldOS v4.1:', 0
+st_hdr           db 'Available Apps for OldOS v5.0:', 0
 st_app_name      db 'Smusic Dog Old v2.2', 0
 st_app_desc      db '5-Track Retro PC Speaker Player', 0
 st_btn_inst      db 'Install App', 0
@@ -113,7 +113,7 @@ sm_t3            db '3. Oldog Arcade Theme', 0
 sm_t4            db '4. Fur Elise (Beethoven)', 0
 sm_t5            db '5. Tetris Theme (Korobeiniki)', 0
 
-v2_etitle        db 'Exit Oldog v3.0', 0
+v2_etitle        db 'Exit Oldog v5.0', 0
 v2_eb1           db '1. Shut Down OldOS', 0
 v2_eb2           db '2. Restart Computer', 0
 v2_eb3           db '3. Restart in Shell Mode', 0
