@@ -204,6 +204,63 @@ v2_draw_desktop_icons:
     mov dword [t_py], 314
     mov esi, v2_i_fe
     call k_print_xy
+    mov dword [r_x], 104
+    mov dword [r_y], 348
+    mov dword [r_w], 40
+    mov dword [r_h], 36
+    mov dword [r_rgb], 0x00EA580C
+    call k_fill_rect
+    mov dword [r_x], 112
+    mov dword [r_y], 354
+    mov dword [r_w], 24
+    mov dword [r_h], 24
+    mov dword [r_rgb], 0x00FFFFFF
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00FFFFFF
+    mov dword [t_px], 96
+    mov dword [t_py], 390
+    mov esi, v2_i_clock
+    call k_print_xy
+    ; === Widget estilo Puppy Linux (dpup) no canto superior direito ===
+    mov dword [r_x], 632
+    mov dword [r_y], 18
+    mov dword [r_w], 154
+    mov dword [r_h], 62
+    mov dword [r_rgb], 0x000F172A
+    call k_fill_rect
+
+    mov byte [t_transp], 1
+    mov dword [t_fg_rgb], 0x0038BDF8
+    mov dword [t_px], 642
+    mov dword [t_py], 24
+    mov esi, pup_os_lbl
+    call k_print_xy
+
+    mov dword [t_fg_rgb], 0x00FACC15
+    mov dword [t_px], 642
+    mov dword [t_py], 42
+    mov esi, pup_ram_lbl
+    call k_print_xy
+
+    mov eax, [0x0504]
+    call game_u32_to_str
+    mov dword [t_fg_rgb], 0x004ADE80
+    mov dword [t_px], 682
+    mov dword [t_py], 42
+    mov esi, snk_num_buf
+    call k_print_xy
+
+    mov dword [t_px], 718
+    mov esi, pup_mb_lbl
+    call k_print_xy
+
+    mov dword [t_fg_rgb], 0x0094A3B8
+    mov dword [t_px], 642
+    mov dword [t_py], 60
+    mov esi, pup_res_lbl
+    call k_print_xy
+
+
 
     ; 9. Smusic Dog Old
     cmp byte [smusic_installed], 1
@@ -235,6 +292,47 @@ v2_draw_desktop_icons:
     mov esi, v2_i5
     call k_print_xy
 .no_smusic_ico:
+    ; Icone nativo OldPhone (Coluna 1, Y=428)
+    mov dword [r_x], 30
+    mov dword [r_y], 428
+    mov dword [r_w], 40
+    mov dword [r_h], 36
+    mov dword [r_rgb], 0x0016A34A
+    call k_fill_rect
+    mov dword [r_x], 42
+    mov dword [r_y], 433
+    mov dword [r_w], 16
+    mov dword [r_h], 26
+    mov dword [r_rgb], 0x00FFFFFF
+    call k_fill_rect
+    mov dword [r_x], 45
+    mov dword [r_y], 436
+    mov dword [r_w], 10
+    mov dword [r_h], 16
+    mov dword [r_rgb], 0x000F172A
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00FFFFFF
+    mov dword [t_px], 22
+    mov dword [t_py], 468
+    mov esi, v2_i_phone
+    call k_print_xy
+
+    ; Icone OldProgramming </> (Coluna 1, Y=500)
+    mov dword [r_x], 30
+    mov dword [r_y], 500
+    mov dword [r_w], 40
+    mov dword [r_h], 36
+    mov dword [r_rgb], 0x000284C7
+    call k_fill_rect
+    mov dword [t_fg_rgb], 0x00FFFFFF
+    mov dword [t_px], 38
+    mov dword [t_py], 510
+    mov esi, ide_ico_txt
+    call k_print_xy
+    mov dword [t_px], 24
+    mov dword [t_py], 540
+    mov esi, v2_i_ide
+    call k_print_xy
     ret
 
 v2_draw_start_menu:

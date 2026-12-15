@@ -1,5 +1,7 @@
 v2_handle_click:
     mov byte [mclk], 0
+    call mt_handle_taskbar_click
+    jc v2_render_frame
 
     cmp dword [my], 569
     jl .chk_qs_panel
@@ -60,7 +62,7 @@ v2_handle_click:
     jmp v2_render_frame
 .cycle_wall:
     inc byte [gfx_wall_theme]
-    cmp byte [gfx_wall_theme], 3
+    cmp byte [gfx_wall_theme], 4
     jb v2_render_frame
     mov byte [gfx_wall_theme], 0
     jmp v2_render_frame
@@ -131,7 +133,7 @@ v2_handle_click:
     jb .chk_note_btns
     cmp dword [my], 120
     ja .chk_note_btns
-    mov byte [v2_app], 0
+    call mt_close_active
     jmp v2_render_frame
 
 .chk_note_btns:
@@ -153,7 +155,14 @@ v2_handle_click:
     jb .chk_desktop_icons
     cmp dword [mx], 490
     jbe .do_note_del
+    cmp dword [mx], 500
+    jb .chk_desktop_icons
+    cmp dword [mx], 630
+    jbe .do_note_lua
     jmp .chk_desktop_icons
+.do_note_lua:
+    call v2_run_lua_script
+    jmp v2_loop
 
 .do_note_save:
     call oldfs_save_note
@@ -337,7 +346,8 @@ v2_handle_click:
     jb .chk_desktop_icons
     cmp dword [my], 345
     ja .chk_desktop_icons
-    mov byte [v2_app], 5
+    mov al, 5
+    call mt_open_app
     jmp v2_render_frame
 
 .chk_store_clicks:
@@ -411,14 +421,15 @@ v2_handle_click:
     cmp byte [v2_app], 7
     jne .chk_paint_clicks
 
-    cmp dword [mx], 240
+    cmp dword [mx], 235
     jb .chk_desktop_icons
-    cmp dword [mx], 560
+    cmp dword [mx], 565
     ja .chk_desktop_icons
-    cmp dword [my], 270
+    cmp dword [my], 265
     jb .chk_desktop_icons
-    cmp dword [my], 316
+    cmp dword [my], 320
     ja .chk_desktop_icons
+.upd_btn_hit:
     cmp byte [upd_state], 2
     je .upd_do_rb
     mov byte [upd_state], 1
@@ -428,7 +439,6 @@ v2_handle_click:
     mov byte [upd_state], 3
     mov byte [upd_cnt], 5
     jmp v2_render_frame
-
 .chk_paint_clicks:
     cmp byte [v2_app], 8
     jne .chk_fe_clicks
@@ -540,7 +550,27 @@ v2_handle_click:
 
 .chk_fe_clicks:
     cmp byte [v2_app], 10
+    je .do_fe_clk
+    cmp byte [v2_app], 11
+    je .do_clk_win
+    cmp byte [v2_app], 12
+    je .do_ph_win
+    cmp byte [v2_app], 13
+    je .do_ide_win
+    cmp byte [v2_app], 12
     jne .chk_desktop_icons
+    call tsk_handle_click
+    jmp v2_render_frame
+.do_clk_win:
+    call clk_handle_click
+    jmp v2_render_frame
+.do_ph_win:
+    call ph_handle_click
+    jmp v2_render_frame
+.do_ide_win:
+    call ide_handle_click
+    jmp v2_render_frame
+.do_fe_clk:
 
     cmp dword [my], 156
     jb .chk_fe_ref
@@ -619,7 +649,8 @@ v2_handle_click:
 .fe_open_note:
     call oldfs_load_note
     mov byte [note_fs_msg], 2
-    mov byte [v2_app], 1
+    mov al, 1
+    call mt_open_app
     jmp v2_render_frame
 .fe_del_note:
     call oldfs_delete_note
@@ -628,7 +659,8 @@ v2_handle_click:
 .fe_open_paint:
     call oldfs_load_art
     mov byte [art_fs_msg], 2
-    mov byte [v2_app], 8
+    mov al, 8
+    call mt_open_app
     jmp v2_render_frame
 .fe_del_paint:
     call oldfs_delete_art
@@ -655,21 +687,33 @@ v2_handle_click:
     cmp dword [my], 264
     jb v2_render_frame
     cmp dword [my], 334
+    jbe .open_fe_app
+    cmp dword [my], 344
+    jb v2_render_frame
+    cmp dword [my], 414
     ja v2_render_frame
+    mov al, 11
+    call mt_open_app
+    jmp v2_render_frame
+.open_fe_app:
     call v2_scan_oldfs_files
-    mov byte [v2_app], 10
+    mov al, 10
+    call mt_open_app
     jmp v2_render_frame
 
 .open_upd:
     mov byte [upd_state], 0
-    mov byte [v2_app], 7
+    mov al, 7
+    call mt_open_app
     jmp v2_render_frame
 .open_paint:
-    mov byte [v2_app], 8
+    mov al, 8
+    call mt_open_app
     jmp v2_render_frame
 .open_pong:
     call v2_init_pong
-    mov byte [v2_app], 9
+    mov al, 9
+    call mt_open_app
     jmp v2_render_frame
 
 .col1_icons:
@@ -693,27 +737,51 @@ v2_handle_click:
     jb v2_render_frame
     cmp dword [my], 334
     jb .open_store
-    cmp byte [smusic_installed], 1
-    jne v2_render_frame
     cmp dword [my], 344
     jb v2_render_frame
     cmp dword [my], 414
-    ja v2_render_frame
+    jbe .chk_sm_inst
+    cmp dword [my], 424
+    jb v2_render_frame
+    cmp dword [my], 486
+    jbe .open_ph_mt
+    cmp dword [my], 496
+    jb v2_render_frame
+    cmp dword [my], 558
+    jbe .open_ide_mt
+    jmp v2_render_frame
+.open_ph_mt:
+    mov al, 12
+    call mt_open_app
+    jmp v2_render_frame
+.open_ide_mt:
+    mov al, 13
+    call mt_open_app
+    jmp v2_render_frame
+    jmp v2_render_frame
+.chk_sm_inst:
+    cmp byte [smusic_installed], 1
+    jne v2_render_frame
 .open_smusic:
-    mov byte [v2_app], 6
+    mov al, 6
+    call mt_open_app
     jmp v2_render_frame
 
 .open_note:
-    mov byte [v2_app], 1
+    mov al, 1
+    call mt_open_app
     jmp v2_render_frame
 .open_calc:
-    mov byte [v2_app], 2
+    mov al, 2
+    call mt_open_app
     jmp v2_render_frame
 .open_web:
-    mov byte [v2_app], 4
+    mov al, 4
+    call mt_open_app
     jmp v2_render_frame
 .open_store:
-    mov byte [v2_app], 5
+    mov al, 5
+    call mt_open_app
     jmp v2_render_frame
 
 .chk_exit_dlg:
@@ -725,7 +793,7 @@ v2_handle_click:
     jb .chk_exit_btns
     cmp dword [my], 207
     ja .chk_exit_btns
-    mov byte [v2_app], 0
+    call mt_close_active
     jmp v2_render_frame
 
 .chk_exit_btns:

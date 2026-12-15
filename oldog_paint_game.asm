@@ -1,5 +1,10 @@
 v2_init_paint:
+    mov edi, [paint_buf_ptr]
+    test edi, edi
+    jnz .ip_ok
     mov edi, 0x00300000
+    mov [paint_buf_ptr], edi
+.ip_ok:
     mov ecx, 124200
     mov ax, 0xFFFF
     rep stosw
@@ -30,7 +35,7 @@ v2_paint_brush:
     imul edi, 460
     add edi, eax
     shl edi, 1
-    add edi, 0x00300000
+    add edi, [paint_buf_ptr]
     mov dx, [paint_col]
     movzx ecx, byte [paint_size]
 .px_l:

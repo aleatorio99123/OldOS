@@ -91,8 +91,13 @@ v2_draw_qs_panel:
     jmp .wl_pr
 .wl2:
     cmp byte [gfx_wall_theme], 2
-    jne .wl_pr
+    jne .wl3
     mov esi, qs_wl_2
+    jmp .wl_pr
+.wl3:
+    cmp byte [gfx_wall_theme], 3
+    jne .wl_pr
+    mov esi, qs_wl_3
 .wl_pr:
     call k_print_xy
 
@@ -159,6 +164,7 @@ qs_vl_3    db 'Sound: Muted', 0
 qs_wl_0    db 'Theme: Classic Blue', 0
 qs_wl_1    db 'Theme: Dark Cyber', 0
 qs_wl_2    db 'Theme: Sunset Glow', 0
+qs_wl_3    db 'Theme: Matrix', 0
 qs_kb_en   db 'Keyboard: EN-US (Default)', 0
 qs_kb_pt   db 'Keyboard: PT-BR ABNT2', 0
 qs_slp_lbl db 'Sleep', 0

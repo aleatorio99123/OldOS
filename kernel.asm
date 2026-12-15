@@ -121,6 +121,17 @@ prompt_loop:
     call k_strncmp
     je cmd_play
 
+    mov esi, cmd_buf
+    mov edi, str_lua
+    call k_strcmp
+    je cmd_lua
+
+    mov esi, cmd_buf
+    mov edi, str_bf
+    mov ecx, 3
+    call k_strncmp
+    je cmd_bf
+
     mov dword [t_fg_rgb], 0x00F87171
     mov esi, msg_bad
     call k_print_xy
@@ -170,6 +181,24 @@ cmd_beep:
     mov ax, 1400
     mov edx, 160
     call k_tone_ms
+    jmp prompt_loop
+
+cmd_lua:
+    call v2_run_lua_script
+    jmp prompt_loop
+
+cmd_bf:
+    mov esi, cmd_buf + 3
+    mov edi, v2_nbuf
+    mov ecx, 58
+    rep movsb
+    call v2_run_brainfuck
+    mov dword [t_fg_rgb], 0x004ADE80
+    mov esi, bf_out
+    call k_print_xy
+    mov dword [t_px], 16
+    add dword [t_py], 18
+    call k_flip_screen
     jmp prompt_loop
 
 cmd_save:
@@ -324,4 +353,4 @@ cmd_reboot:
 %include "gfx32.asm"
 %include "oldog.asm"
 
-times 40960 - ($ - $$) db 0
+times 49152 - ($ - $$) db 0

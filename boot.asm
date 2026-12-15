@@ -30,6 +30,20 @@ start:
     jc .ram_fb
     or bx, bx
     jnz .use_bx
+    or dx, dx
+    jnz .use_dx
+    ; Se BX=0 e DX=0, toda a RAM esta abaixo de 16 MB (valor em AX em KB!)
+    or ax, ax
+    jnz .use_ax
+    mov ax, cx
+.use_ax:
+    movzx eax, ax
+    add eax, 512
+    shr eax, 10
+    inc eax
+    mov [0x0504], eax
+    jmp .load_k
+.use_dx:
     mov bx, dx
 .use_bx:
     movzx eax, bx
@@ -38,7 +52,7 @@ start:
     mov [0x0504], eax
     jmp .load_k
 .ram_fb:
-    mov dword [0x0504], 16
+    mov dword [0x0504], 4
 
 .load_k:
     mov si, dap
@@ -51,7 +65,7 @@ start:
     mov es, ax
     xor bx, bx
     mov ah, 0x02
-    mov al, 80
+    mov al, 96
     mov ch, 0
     mov cl, 2
     mov dh, 0
@@ -119,7 +133,7 @@ disk_err:
 align 4
 dap:
     db 0x10, 0x00
-    dw 80
+    dw 96
     dw 0x0000, 0x1000
     dq 1
 
@@ -151,7 +165,7 @@ init_pm:
     ; Copia os 32 KB do kernel de 0x10000 para 0x100000 (1 MB) - zero conflito!
     mov esi, 0x10000
     mov edi, 0x100000
-    mov ecx, 8192
+    mov ecx, 12288
     rep movsd
 
     mov eax, 0x100000

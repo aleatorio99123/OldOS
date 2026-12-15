@@ -115,7 +115,10 @@ k_poll_key_nb:
     test al, 0x01
     jz .no_k
     test al, 0x20
-    jnz .no_k
+    jz .read_kbd
+    in al, 0x60
+    jmp .no_k
+.read_kbd:
     in al, 0x60
     mov [last_scancode], al
 
@@ -592,3 +595,6 @@ m_pkt         db 0, 0, 0
 mouse_x       dd 400
 mouse_y       dd 300
 mouse_btn     db 0
+
+str_lua db 'lua', 0
+str_bf  db 'bf ', 0

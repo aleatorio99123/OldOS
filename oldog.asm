@@ -1,4 +1,5 @@
 start_oldog_v2:
+    call mem_init_heap
     call k_init_ps2_mouse_v2
     call v2_init_paint
     call v2_init_pong
@@ -62,6 +63,7 @@ v2_render_frame:
     mov esi, qs_btn_lbl
     call k_print_xy
 
+    call mt_draw_taskbar_apps
     call v2_update_clock_only
 
     cmp byte [qs_open], 1
@@ -82,12 +84,14 @@ v2_loop:
     test al, 0x01
     jnz .has_input
 
+    call ph_poll_serial_bg
+    jc v2_render_frame
     cmp byte [v2_app], 9
     jne .chk_rtc
     mov eax, 1
     call k_sleep_ms
     inc byte [pg_ticks]
-    cmp byte [pg_ticks], 30
+    cmp byte [pg_ticks], 6
     jb .chk_rtc
     mov byte [pg_ticks], 0
     call v2_tick_pong
@@ -101,6 +105,7 @@ v2_loop:
     je v2_loop
 
     mov [last_sec], al
+    call mt_draw_taskbar_apps
     call v2_update_clock_only
     call k_flip_screen
     jmp v2_loop
@@ -157,6 +162,8 @@ v2_loop:
     je .music_keys
     cmp byte [v2_app], 9
     je .pong_keys
+    cmp byte [v2_app], 13
+    je .ide_keys_hook
 
     cmp al, 0x11
     je .ku
@@ -188,6 +195,10 @@ v2_loop:
 
 .open_exit:
     mov byte [v2_app], 3
+    jmp v2_render_frame
+
+.ide_keys_hook:
+    call ide_handle_key
     jmp v2_render_frame
 
 .exit_keys:
@@ -461,3 +472,17 @@ m_down   db 0
 %include "oldog_ss.asm"
 
 %include "oldog_games.asm"
+
+%include "oldog_lua.asm"
+
+%include "oldog_phone.asm"
+
+%include "oldog_bf.asm"
+
+%include "oldog_ide.asm"
+
+%include "oldog_mt.asm"
+%include "oldog_clock.asm"
+%include "oldog_task.asm"
+
+%include "oldog_mem.asm"

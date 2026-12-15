@@ -47,6 +47,14 @@ v2_draw_app_win:
     je .t_pong
     cmp byte [v2_app], 10
     je .t_fe
+    cmp byte [v2_app], 11
+    je .t_clock
+    cmp byte [v2_app], 12
+    je v2_draw_phone_win
+    cmp byte [v2_app], 13
+    je v2_draw_ide_win
+    cmp byte [v2_app], 14
+    je .t_task
     ret
 
 .t_note:
@@ -85,6 +93,14 @@ v2_draw_app_win:
     mov esi, v2_w_fe
     call k_print_xy
     jmp v2_draw_fe_win
+.t_clock:
+    mov esi, v2_w_clock
+    call k_print_xy
+    jmp v2_draw_clock_win
+.t_task:
+    mov esi, v2_w_task
+    call k_print_xy
+    jmp v2_draw_task_win
 
 .body_paint:
     mov dword [r_y], 134
@@ -195,7 +211,7 @@ v2_draw_app_win:
     call k_print_xy
 
 .draw_canvas:
-    mov esi, 0x00300000
+    mov esi, [paint_buf_ptr]
     mov edi, 0x00200000 + (188 * 1600) + (170 * 2)
     mov ecx, 270
 .pt_blt:
@@ -237,6 +253,14 @@ v2_draw_app_win:
     call k_fill_rect
     mov dword [t_px], 416
     mov esi, v2_btn_del
+    call k_print_xy
+
+    mov dword [r_x], 500
+    mov dword [r_w], 130
+    mov dword [r_rgb], 0x007C3AED
+    call k_fill_rect
+    mov dword [t_px], 536
+    mov esi, v2_btn_lua
     call k_print_xy
 
     cmp byte [note_fs_msg], 0

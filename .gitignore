@@ -1,3 +1,11 @@
 *.py
 *.bat
-*.bin\*.png
+*.bin
+*.png
+*.bak
+*.bak2
+*.bak3
+*.jpg
+*.jpeg
+*.txt
+*.log

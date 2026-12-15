@@ -206,6 +206,8 @@ k_draw_wallpaper:
     je .wall_dark
     cmp byte [gfx_wall_theme], 2
     je .wall_sunset
+    cmp byte [gfx_wall_theme], 3
+    je .wall_matrix
 
     mov dword [r_y], 0
     mov dword [r_rgb], 0x000F172A
@@ -268,6 +270,16 @@ k_draw_wallpaper:
     mov dword [r_rgb], 0x00D97706
     call k_fill_rect
     ret
+
+.wall_matrix:
+    mov dword [r_x], 0
+    mov dword [r_y], 0
+    mov dword [r_w], 800
+    mov dword [r_h], 600
+    mov dword [r_rgb], 0x00030A05
+    call k_fill_rect
+    ret
+
 k_splash_modern:
     call k_draw_wallpaper
 
